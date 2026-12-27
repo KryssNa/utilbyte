@@ -79,6 +79,7 @@ export const toolIcons: Record<string, React.ElementType> = {
   "Color Converter": Sparkles,
   "Timestamp Converter": Clock,
   "Countdown Timer": Clock,
+  "Video Downloader & Player": FileDown,
   "Video to Audio": Video,
   "Video Compressor": FileDown,
   "Video to GIF": Video,

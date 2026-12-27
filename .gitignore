@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/public/video-engine/runtime-*/
 /.pnp
 .pnp.js
 .env
@@ -9,6 +10,7 @@
 
 # testing
 /coverage
+/services/video/**/__pycache__/
 
 # production
 /build

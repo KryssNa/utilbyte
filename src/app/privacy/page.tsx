@@ -1,3 +1,4 @@
+import { socialDownloadsEnabled } from "@/lib/video/config";
 import PageStructuredData from "@/components/shared/PageStructuredData";
 import { withPageMetadata } from "@/lib/page-metadata";
 import { Cookie, Database, Eye, Lock, Mail, Shield } from "lucide-react";
@@ -90,6 +91,7 @@ export default function PrivacyPage() {
               <h3 className="font-semibold text-lg text-foreground mb-4">Information You Provide</h3>
               <ul className="list-disc list-inside text-muted-foreground space-y-2 mb-6">
                 <li>Files selected in local image and PDF tools are processed in your browser, rather than collected as uploads.</li>
+                <li>Video Downloader &amp; Player plays local files on your device. {socialDownloadsEnabled && "When you submit a YouTube, TikTok, Instagram or Pinterest post, UtilByte sends the public link to its own server to retrieve the video and prepare an MP4. The server deletes temporary files when the transfer ends, fails or is cancelled. It keeps a short list of recent client addresses in memory for rate limiting. "}Direct links and embedded players connect to the video host, which can receive your IP address and request details and may use cookies. No third-party download service handles your link.</li>
                 <li>Requests you submit using network tools are sent to the endpoints or hosted services used by those tools. The online compiler runs code in your browser and downloads the Python runtime when needed.</li>
                 <li>Usage data and preferences</li>
                 <li>Feedback and support requests</li>

@@ -15,7 +15,8 @@ Evidence is local source, not a production network capture. The authoritative pe
 | WebSocket Client | Entered WebSocket endpoint directly | Server receives messages. No UtilByte relay. Destination retention is unknown. |
 | Online Compiler | Browser | Python downloads Pyodide from jsDelivr; user code itself can initiate requests. HTML previews and script execution require separate review before using untrusted code. No hosted code-execution service is called by the compiler. |
 | Markdown Renderer | Browser, plus embedded resource hosts | Remote image URLs in a document may contact their origins. This is disclosed separately from local rendering. |
-| Video tools | Browser FFmpeg worker | Runtime downloaded from jsDelivr. Shared loader uses abort, timeout, termination and blob URL cleanup; selected video is written to the worker filesystem, not sent to CDN. |
+| Video Downloader & Player | Browser, video hosts, embedded players and optional UtilByte media service | Direct files load in the browser. When enabled, supported social links go to a first-party service, which prepares a temporary MP4. No provider sign-in or external downloader. See [how it works](video-downloader.md). |
+| Other video tools | Browser FFmpeg worker | Runtime downloaded from jsDelivr. Shared loader uses abort, timeout, termination and blob URL cleanup; selected video is written to the worker filesystem, not sent to CDN. |
 
 ## Site integrations
 

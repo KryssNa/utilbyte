@@ -1,0 +1,36 @@
+# Include in the http block. Provision the hostname and TLS certificate first.
+limit_req_zone $binary_remote_addr zone=video_client:10m rate=6r/m;
+limit_conn_zone $binary_remote_addr zone=video_connections:10m;
+
+server {
+    listen 443 ssl;
+    server_name video.utilbyte.app;
+    ssl_certificate /etc/letsencrypt/live/video.utilbyte.app/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/video.utilbyte.app/privkey.pem;
+    access_log off;
+
+    location = /api/video/download {
+        if ($request_method !~ ^(POST|OPTIONS)$) { return 405; }
+        client_max_body_size 6k;
+        client_body_timeout 10s;
+        limit_req zone=video_client burst=5 nodelay;
+        limit_req_status 429;
+        limit_conn video_connections 2;
+        limit_conn_status 429;
+
+        proxy_http_version 1.1;
+        proxy_pass http://127.0.0.1:8194;
+        proxy_set_header Host $server_name;
+        proxy_set_header Origin $http_origin;
+        proxy_set_header Authorization "";
+        proxy_set_header Cookie "";
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header Connection "";
+        proxy_cache off;
+        proxy_buffering off;
+        proxy_request_buffering off;
+        proxy_read_timeout 195s;
+        send_timeout 90s;
+    }
+    location / { return 404; }
+}

@@ -1,3 +1,4 @@
+import { downloadVideoFromLinkGuide } from "./download-video-from-link";
 import { sqlFormattingRegressionsGuide } from "./sql-formatting-regressions";
 import { jsonValidationAndConversionGuide } from "./json-validation-and-conversion";
 import type { Guide } from "./types";
@@ -21,6 +22,7 @@ export type { Guide } from "./types";
  * the [slug] route and the sitemap all read from this array.
  */
 export const GUIDES: Guide[] = [
+  downloadVideoFromLinkGuide,
   jsonValidationAndConversionGuide,
   sqlFormattingRegressionsGuide,
   documentPhotoSizesGuide,

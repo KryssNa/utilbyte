@@ -180,7 +180,7 @@ export default function VideoToAudio() {
       relatedTools={[
         { title: "Video Compressor", description: "Reduce video file size", href: "/video-tools/compress-video", icon: Music, category: "video" },
         { title: "Video to GIF", description: "Convert video to GIF", href: "/video-tools/video-to-gif", icon: Music, category: "video" },
-        { title: "QR Code", description: "Generate QR codes", href: "/utility-tools/qr-code", icon: Music, category: "video" },
+        { title: "Video Downloader & Player", description: "Save videos from direct links", href: "/video-tools/video-downloader", icon: Download, category: "video" },
       ]}
     >
       {(ffmpegLoading || isProcessing) && <Button variant="outline" className="mb-4" onClick={() => { cancelEngine(); setIsProcessing(false); setError("Cancelled. Your selected file is unchanged. Reload the engine to try again."); }}>Cancel processing</Button>}

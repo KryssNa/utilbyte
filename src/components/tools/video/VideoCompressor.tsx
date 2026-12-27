@@ -265,7 +265,7 @@ export default function VideoCompressor() {
       relatedTools={[
         { title: "Video to Audio", description: "Extract audio from video", href: "/video-tools/video-to-audio", icon: Zap, category: "video" },
         { title: "Video to GIF", description: "Convert video to GIF", href: "/video-tools/video-to-gif", icon: Zap, category: "video" },
-        { title: "Image Compressor", description: "Compress images", href: "/image-tools/compress-image", icon: Zap, category: "video" },
+        { title: "Video Downloader & Player", description: "Save videos from direct links", href: "/video-tools/video-downloader", icon: Download, category: "video" },
       ]}
     >
       {(ffmpegLoading || isProcessing) && <Button variant="outline" className="mb-4" onClick={() => { cancelEngine(); setIsProcessing(false); setError("Cancelled. Your selected file is unchanged. Reload the engine to try again."); }}>Cancel processing</Button>}

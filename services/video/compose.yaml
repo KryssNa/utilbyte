@@ -1,0 +1,22 @@
+name: utilbyte-video
+services:
+  video:
+    build: .
+    image: utilbyte-video:local
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      VIDEO_PROFILE: standard
+      VIDEO_WEB_ORIGIN: ${VIDEO_WEB_ORIGIN:-https://utilbyte.app}
+    ports:
+      - "127.0.0.1:${VIDEO_PORT:-8194}:8080"
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=1200m,mode=1777
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 128
+    logging:
+      options:
+        max-size: "2m"
+        max-file: "2"

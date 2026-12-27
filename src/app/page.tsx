@@ -6,9 +6,11 @@ import HomePageClient from "./HomePageClient";
 export const metadata: Metadata = {
   title: "UtilByte - Free Online Tools for Images, PDFs & Developers",
   description:
-    "Free image, PDF, text and developer tools. No sign-up. Local file processing and clearly labeled network tools, with data-handling details on each tool.",
+    "Free video, image, PDF, text and developer tools. Save videos from direct links and edit local files in your browser. Network tools explain where your data goes.",
   keywords: [
     "free online tools",
+    "video downloader",
+    "video player",
     "image compressor",
     "pdf merger",
     "json formatter",
@@ -25,7 +27,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "UtilByte - Free Online Tools for Everyday Work",
-    description: "Free image, PDF, text and developer tools. No sign-up. Local file processing and clearly labeled network tools, with data-handling details on each tool.",
+    description: "Free video, image, PDF, text and developer tools. Save videos from direct links and edit local files in your browser. Network tools explain where your data goes.",
     type: "website",
     locale: "en_US",
     url: "https://utilbyte.app",
@@ -35,7 +37,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "UtilByte - Free Online Tools",
-    description: "Free image, PDF, text and developer tools. No sign-up. Local file processing and clearly labeled network tools, with data-handling details on each tool.",
+    description: "Free video, image, PDF, text and developer tools. Save videos from direct links and edit local files in your browser. Network tools explain where your data goes.",
     images: [SOCIAL_CARD],
   },
   alternates: {

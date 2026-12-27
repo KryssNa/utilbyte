@@ -1,3 +1,4 @@
+import { socialDownloadsEnabled } from "./video/config";
 export type ProcessingMode = "local" | "direct-network" | "proxied-network" | "hosted";
 export interface CatalogTool {
   id: string;
@@ -355,6 +356,16 @@ const definitions = [
     "href": "/video-tools",
     "tools": [
       {
+        "title": "Video Downloader & Player",
+        "href": "/video-tools/video-downloader",
+        "desc": "Play and save videos from supported links",
+        "aliases": [
+          "download video from link", "video player", "save video", "video URL", "MP4", "WebM", "MOV", "Ogg",
+          "YouTube Shorts", "TikTok", "Instagram Reels", "Pinterest", "Telegram", "TeraBox", "Vimeo",
+          "Dailymotion", "Twitter", "X video", "Reddit", "Dropbox", "Internet Archive", "Wikimedia Commons", "PeerTube", "yt-dlp"
+        ]
+      },
+      {
         "title": "Video to Audio",
         "href": "/video-tools/video-to-audio",
         "desc": "Extract audio",
@@ -435,12 +446,16 @@ const processing: Record<string, { mode: ProcessingMode; note: string }> = {
   "api-client": { mode: "direct-network", note: "Direct mode sends your URL, headers and body from the browser to a CORS-enabled destination. Optional server proxy mode requires an operator token and an approved HTTPS origin; the relay and destination receive the request. Use synthetic data and test credentials." },
   "request-catcher": { mode: "hosted", note: "Incoming requests are stored in a hosted Supabase database, including body, query, headers (excluding Authorization, cookies, API keys and the operator token), and IP address. Anyone with the bin ID can read or clear it. Direct database access is closed by the security migration. No automatic retention cleanup is implemented in the supplied source. Clear deletes the bin's request rows; infrastructure logs/backups are outside this control. Use synthetic test data only." },
   "local-proxy": { mode: "hosted", note: "Requests are stored by the hosted Request Catcher, then forwarded to the configured URL when enabled. Bin IDs are shared with Request Catcher and saved in this browser. Changing forwarding settings requires an operator token; forwarding is restricted to approved HTTPS origins. No automatic retention cleanup is implemented. Use synthetic test data only." },
+  "video-downloader": socialDownloadsEnabled
+    ? { mode: "proxied-network", note: "For YouTube, TikTok, Instagram and Pinterest, UtilByte receives your public post link and prepares an MP4. The server deletes temporary files after transfer or cancellation. Your browser contacts other hosts and embedded players directly. Local files stay on your device." }
+    : { mode: "direct-network", note: "Your browser contacts video hosts and embedded players directly. Local files stay on your device. To check a web page for video files, your browser loads additional code from UtilByte." },
   "websocket-client": { mode: "direct-network", note: "Connects directly from this browser to the WebSocket URL you enter. Messages are sent to that server; its retention policy applies." },
   "online-compiler": { mode: "local", note: "JavaScript and Python execute in workers, without page DOM access. Execution stops after five seconds; Python runtime loading has a separate 30-second limit and downloads Pyodide from jsDelivr. Workers can access network and some origin storage APIs; this is not a security sandbox. Run only code you trust. TypeScript is not transpiled." },
   "markdown-renderer": { mode: "local", note: "Markdown renders in your browser. Remote images embedded in the document can contact their source servers." },
   "ocr": { mode: "local", note: "Recognition runs in this browser. The OCR worker and language models may be downloaded from external hosts; image processing remains local." },
 };
 const io: Record<string, [string[], string[]]> = {
+  "video-downloader": [["url", "video"], ["video", "playback"]],
   "ocr": [["image"], ["text"]], "jwt-decoder": [["jwt"], ["json"]],
   "hash-generator": [["text"], ["hash"]], "uuid-generator": [["settings"], ["uuid"]],
   "password-generator": [["settings"], ["password"]], "qr-code": [["text"], ["image"]], "barcode": [["text"], ["image"]],
@@ -456,12 +471,16 @@ const io: Record<string, [string[], string[]]> = {
   "image-to-pdf": [["image"], ["pdf"]], "pdf-to-image": [["pdf"], ["image"]],
 };
 const related: Record<string, string[]> = {
+  "video-downloader": ["video-compress-video", "video-video-to-gif", "video-video-to-audio"],
+  "compress-video": ["video-video-downloader"],
+  "video-to-gif": ["video-video-downloader"],
+  "video-to-audio": ["video-video-downloader"],
   "json-formatter": ["dev-json-csv", "dev-json-schema", "dev-json-to-typescript"],
   "json-csv": ["dev-json-formatter", "dev-json-schema"], "json-schema": ["dev-json-formatter"],
   "json-to-typescript": ["dev-json-schema", "dev-json-formatter"], "sql-formatter": ["dev-diff-checker"],
   "compress-image": ["image-resize-image", "pdf-image-to-pdf"],
 };
-const featured = ["edit-pdf", "compress-image", "online-compiler", "merge-pdf", "remove-background", "json-formatter", "qr-code", "password-generator", "video-to-gif", "word-counter"];
+const featured = ["video-downloader", "edit-pdf", "compress-image", "online-compiler", "merge-pdf", "remove-background", "json-formatter", "qr-code", "password-generator", "word-counter"];
 export const catalogCategories = definitions.map(group => ({ title: group.title, href: group.href }));
 export const catalog: CatalogTool[] = definitions.flatMap(group => group.tools.map(tool => {
   const slug = tool.href.split("/").pop()!;
@@ -473,6 +492,7 @@ export const catalog: CatalogTool[] = definitions.flatMap(group => group.tools.m
     processingNote: processing[slug]?.note ?? (group.title === "Video" ? "Media processing runs in this browser. FFmpeg downloads its runtime from an external CDN when needed. Your selected video is not uploaded by the tool." : "This tool processes input in your browser. Site analytics and advertising are separate from tool processing; see the privacy policy."),
     supportedInputs: formats[0], supportedOutputs: formats[1], capabilities: [tool.desc],
     relatedToolIds: related[slug] ?? [], featuredWeight: featured.includes(slug) ? 100 - featured.indexOf(slug) : 0,
+    ...(slug === "video-downloader" ? { contentUpdatedAt: "2026-12-27", capabilityUpdatedAt: "2026-12-27" } : {}),
     ...(["sql-formatter", "json-formatter", "base64", "url-encoder", "json-csv", "json-schema", "json-to-typescript"].includes(slug) ? { contentUpdatedAt: "2026-09-10", capabilityUpdatedAt: "2026-09-10" } : {}),
   };
 }));

@@ -1,3 +1,4 @@
+import { socialDownloadsEnabled } from "./video/config";
 export const categoryWorkflows: Record<string, { title: string; description: string; links: string[] }[]> = {
   Dev: [
     { title: "Inspect and format data", description: "Use JSON Formatter for strict syntax, tree exploration, and formatted text comparison. Use SQL Formatter to lay out a query in its selected dialect; it does not validate execution.", links: ["/dev-tools/json-formatter", "/dev-tools/sql-formatter", "/dev-tools/diff-checker"] },
@@ -16,6 +17,7 @@ export const categoryWorkflows: Record<string, { title: string; description: str
     { title: "Clean and check writing", description: "Count length before submission, normalize capitalization with Case Converter, or remove repeated lines. Review the result before replacing your source text.", links: ["/text-tools/word-counter", "/text-tools/case-converter", "/text-tools/remove-duplicates"] },
   ],
   Video: [
+    { title: "Save a video from a link", description: socialDownloadsEnabled ? "Paste a public YouTube, TikTok, Instagram or Pinterest link to save an available MP4 and play it here." : "Paste a direct video link to preview and save a file you have permission to download. Public posts may offer playback only.", links: ["/video-tools/video-downloader"] },
     { title: "Make a smaller shareable clip", description: "Video Compressor reduces size, Video to GIF makes a short animation, and Video to Audio extracts a soundtrack. The processing engine downloads on demand and runs locally; large files may exceed browser memory.", links: ["/video-tools/compress-video", "/video-tools/video-to-gif", "/video-tools/video-to-audio"] },
   ],
   Utility: [

@@ -84,6 +84,11 @@ export default function GuideArticle({ guide }: { guide: Guide }) {
                 ) : <CopyBlock key={i} value={paragraph.code} label={paragraph.label} multiline />)}
               </div>
 
+              {section.sampleVideo && (
+                <video className="mt-5 aspect-video w-full rounded-2xl" controls playsInline preload="none"
+                  src={section.sampleVideo.src} poster={section.sampleVideo.poster} aria-label={section.sampleVideo.label} />
+              )}
+
               {section.bullets && section.bullets.length > 0 && (
                 <ul className="mt-4 space-y-2 list-disc pl-5">
                   {section.bullets.map((bullet, i) => (

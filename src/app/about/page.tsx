@@ -1,3 +1,4 @@
+import { socialDownloadsEnabled } from "@/lib/video/config";
 import PageStructuredData from "@/components/shared/PageStructuredData";
 import { withPageMetadata } from "@/lib/page-metadata";
 import { catalog, catalogCategories } from "@/lib/tool-catalog";
@@ -38,7 +39,7 @@ const toolCategories = [
   { name: "Text Tools", count: catalog.filter(tool => tool.category === "Text").length, icon: Type, description: "Word counter, case converter, text formatter, and more" },
   { name: "Dev Tools", count: catalog.filter(tool => tool.category === "Dev").length, icon: Code2, description: "JSON formatter, Base64, JWT decoder, hash generator, regex tester" },
   { name: "Utility Tools", count: catalog.filter(tool => tool.category === "Utility").length, icon: Wrench, description: "QR codes, barcodes, password generator, color converter" },
-  { name: "Video Tools", count: catalog.filter(tool => tool.category === "Video").length, icon: Video, description: "Compress videos, extract audio, create GIFs" },
+  { name: "Video Tools", count: catalog.filter(tool => tool.category === "Video").length, icon: Video, description: "Play, download and compress videos, extract audio or create GIFs" },
 ];
 
 const values = [
@@ -129,7 +130,9 @@ export default function AboutPage() {
               <p className="text-muted-foreground leading-relaxed">
                 API Client sends requests directly from your browser by default, with an optional restricted operator proxy. Request Catcher and Local Proxy use hosted
                 request storage, while WebSocket Client connects directly to your chosen server.
-                MCP text operations run on our server. Each tool explains its data handling; see our{" "}
+                Video Downloader &amp; Player handles local files in your browser.
+                {socialDownloadsEnabled && " UtilByte prepares MP4 files from supported social links on its server."}{" "}
+                MCP text operations run on our server. See our{" "}
                 <Link href="/privacy" className="underline underline-offset-4">privacy policy</Link>{" "}
                 for site analytics, advertising, feedback and service details.
               </p>

@@ -1,0 +1,9 @@
+Pyodide 314.0.8
+Source: https://github.com/pyodide/pyodide/tree/314.0.8
+License: Mozilla Public License 2.0 (Pyodide-LICENSE.txt)
+CPython 3.14.2 source and license: https://github.com/python/cpython/tree/v3.14.2
+
+yt-dlp 2026.12.12
+Source: https://github.com/yt-dlp/yt-dlp/tree/2026.12.12
+Original wheel: https://pypi.org/project/yt-dlp/2026.12.12/#files
+License included in yt-dlp-2026.12.12.zip under yt_dlp-2026.12.12.dist-info/licenses/LICENSE.

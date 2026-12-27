@@ -3,9 +3,9 @@ import ToolCategoryPage from "@/components/shared/ToolCategoryPage";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = withPageMetadata("/video-tools", {
-  title: "Video Tools - Compress Video, Extract Audio, Convert to GIF",
+  title: "Video Tools - Download, Play and Compress Video",
   description:
-    "Free browser-based video tools to compress videos, extract audio, and convert clips to GIFs with privacy-first local processing.",
+    "Play videos and download files from supported links. Compress video, extract audio and create GIFs locally in your browser.",
   alternates: { canonical: "/video-tools" },
 });
 
@@ -15,7 +15,7 @@ export default function VideoToolsCategoryPage() {
       categoryTitle="Video"
       badgeLabel="Video Tools"
       heading="All Video Tools"
-      description="Convert and optimize video files directly in your browser."
+      description="Play and convert local files in your browser. Paste a link to preview or download a video."
       accentClassName="border-orange-500/30 bg-orange-500/10 text-orange-400"
     />
   );

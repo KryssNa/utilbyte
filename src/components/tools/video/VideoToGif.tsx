@@ -215,7 +215,7 @@ export default function VideoToGif() {
       relatedTools={[
         { title: "Video to Audio", description: "Extract audio from video", href: "/video-tools/video-to-audio", icon: Image, category: "video" },
         { title: "Video Compressor", description: "Compress video files", href: "/video-tools/compress-video", icon: Image, category: "video" },
-        { title: "Image to PDF", description: "Convert images to PDF", href: "/pdf-tools/image-to-pdf", icon: Image, category: "video" },
+        { title: "Video Downloader & Player", description: "Save videos from direct links", href: "/video-tools/video-downloader", icon: Download, category: "video" },
       ]}
     >
       {(ffmpegLoading || isProcessing) && <Button variant="outline" className="mb-4" onClick={() => { cancelEngine(); setIsProcessing(false); setError("Cancelled. Your selected file is unchanged. Reload the engine to try again."); }}>Cancel processing</Button>}

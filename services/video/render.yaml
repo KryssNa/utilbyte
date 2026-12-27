@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: utilbyte-video
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: services/video
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeployTrigger: "off"
+    envVars:
+      - key: VIDEO_PROFILE
+        value: compact
+      - key: VIDEO_WEB_ORIGIN
+        value: https://utilbyte.app

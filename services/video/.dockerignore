@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!requirements.txt
+!server.py
+!links.py
+!egress.py
+!media.py
+!worker.py

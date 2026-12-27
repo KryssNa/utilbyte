@@ -1,5 +1,6 @@
 "use client";
 
+import { socialDownloadsEnabled } from "@/lib/video/config";
 import { toolCategories } from "@/components/layout/navbar";
 import { toolIcons } from "@/components/layout/navbar/data";
 import { searchTools } from "@/lib/tool-search";
@@ -46,6 +47,12 @@ const features = [
 
 const featuredTools = [
   {
+    title: "Video Downloader & Player",
+    href: "/video-tools/video-downloader",
+    desc: socialDownloadsEnabled ? "Save videos from public posts and links" : "Save videos from direct links",
+    category: "Video",
+  },
+  {
     title: "PDF Editor",
     href: "/pdf-tools/edit-pdf",
     desc: "Add text, images, and annotations to PDFs",
@@ -85,12 +92,6 @@ const featuredTools = [
     title: "QR Code",
     href: "/utility-tools/qr-code",
     desc: "Create QR codes instantly",
-    category: "Utility",
-  },
-  {
-    title: "Password Generator",
-    href: "/utility-tools/password-generator",
-    desc: "Generate secure passwords",
     category: "Utility",
   },
 ];
@@ -182,7 +183,7 @@ export default function HomePageClient() {
               variants={itemVariants}
               className='mt-5 text-lg text-muted-foreground sm:text-xl lg:text-2xl max-w-2xl mx-auto leading-relaxed'
             >
-              Image, PDF, text & developer tools.{" "}
+              Video, image, PDF, text & developer tools.{" "}
               <span className='text-foreground font-medium'>
                 No sign-up.
               </span>{" "}
@@ -209,8 +210,8 @@ export default function HomePageClient() {
                 size='lg'
                 className='h-12 px-8 text-base'
               >
-                <Link href='/image-tools/compress-image'>
-                  Try Image Compressor
+                <Link href='/video-tools/video-downloader'>
+                  Video Downloader &amp; Player
                 </Link>
               </Button>
             </motion.div>

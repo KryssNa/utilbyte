@@ -13,6 +13,7 @@ export interface GuideSection {
   /** Plain paragraphs or explicit copyable code examples, in reading order. */
   body: Array<string | { code: string; label: string }>;
   bullets?: string[];
+  sampleVideo?: { src: string; poster: string; label: string };
   /** Optional simple table. `rows` cells align to `columns`. */
   table?: {
     columns: string[];

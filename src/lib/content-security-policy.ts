@@ -11,7 +11,7 @@ export function contentSecurityPolicy(nonce: string, development = false): strin
     `connect-src 'self' blob: data: https: wss:${development ? " http: ws:" : ""}`,
     "frame-src 'self' https: blob: data:",
     "worker-src 'self' blob:",
-    "media-src 'self' blob: data:",
+    "media-src 'self' blob: data: https:",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

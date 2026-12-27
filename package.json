@@ -26,12 +26,14 @@
     "tailwindcss"
   ],
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
+    "dev": "node scripts/prepare-video-engine.mjs && next dev --turbopack",
+    "build": "node scripts/prepare-video-engine.mjs && next build",
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
+    "test:video-engine": "node --test tests/video-engine.test.mjs",
+    "test:video-website": "node --test tests/video-website.test.cjs",
     "audit:build": "tsx scripts/audit-build.ts"
   },
   "dependencies": {
@@ -93,6 +95,7 @@
     "papaparse": "^5.7.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^5.4.530",
+    "pyodide": "314.0.8",
     "qrcode": "^1.5.4",
     "qrcode-generator": "^2.0.4",
     "react": "^19.0.0",
@@ -130,6 +133,7 @@
     "eslint": "^9.17.0",
     "eslint-config-next": "^15.1.0",
     "jsdom": "^30.0.1",
+    "playwright-core": "1.65.0",
     "tailwindcss": "^4.0.0",
     "tsx": "^4.23.13",
     "typescript": "^5.7.0"
