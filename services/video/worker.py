@@ -108,9 +108,10 @@ def download(url, *, allow_vp9=False):
         if audio:
             audio_path = Path("source-audio")
             transfer(dl, audio, audio_path, LIMIT - size, {**headers, **(audio.get("http_headers") or {})})
-    prepare(video_path, audio_path, omit_music=bool(info.get("omit_music")), allow_vp9=allow_vp9)
+    omit_music = bool(info.get("omit_music"))
+    has_audio = prepare(video_path, audio_path, omit_music=omit_music, allow_vp9=allow_vp9)
     title = str(info.get("title") or f"{provider} {info.get('id') or 'video'}")
-    return {"title": title[:180], "omit_music": bool(info.get("omit_music"))}
+    return {"title": title[:180], "omit_music": omit_music, "has_audio": has_audio}
 
 
 def source_error(exc):

@@ -75,7 +75,12 @@ def select_streams(provider, info):
         width, height = video.get("width") or 0, video.get("height") or 0
         if width * height > MAX_PIXELS:
             continue
+        # A missing codec leaves embedded audio uncertain. Prefer a known track
+        # over that uncertainty, and either over a declared video-only stream.
+        codec = video.get("acodec")
         score = (
+            sound is not None or codec not in (None, "", "unknown", "none"),
+            sound is not None or codec != "none",
             str(video.get("vcodec") or "").startswith(("h264", "avc1")),
             max(width, height) <= (1280 if COMPACT else 1920), min(width, height) or height,
             sound is None and video.get("acodec") != "none", video.get("tbr") or 0,
@@ -163,7 +168,7 @@ def inspect(path):
     return video, audio
 
 
-def prepare(video_path, sound_path=None, *, omit_music=False, allow_vp9=False):
+def prepare(video_path, sound_path=None, *, omit_music=False, allow_vp9=False) -> bool:
     video, audio = inspect(video_path)
     if not video or not 0 < video.get("width", 0) * video.get("height", 0) <= MAX_PIXELS:
         raise VideoError("no_video")
@@ -214,3 +219,4 @@ def prepare(video_path, sound_path=None, *, omit_music=False, allow_vp9=False):
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10)
     if decoded.returncode or len(decoded.stdout) != 1:
         raise VideoError("no_video")
+    return final_audio is not None

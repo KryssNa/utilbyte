@@ -20,7 +20,7 @@ Only save videos the source permits you to download and that you own or have per
 - Deploy the [Blueprint](render.yaml) from a reviewed branch of this repository, or create one free Docker web service with the same settings. The repository root directory for this service is `services/video`. The image binds to Render's `PORT` and starts with a process supervisor. A disk, database and cron job are unnecessary.
 - Keep automatic deploys off. Confirm the deployed Git revision, the hostname assigned to this service, `GET /healthz`, origin checks, and a playable MP4 before enabling the site. Use `NEXT_PUBLIC_VIDEO_SERVICE_ORIGIN=https://utilbyte-video.onrender.com` only if this service owns that exact hostname. An unexpected hostname requires review of the allowlist. Keep this variable unset when disabling the service.
 - Serve the browser interface on `https://utilbyte.app`. A browser that supports VP9 in MP4 can request that codec. Other browsers receive H.264. Only a video that already has a compatible codec is copied directly. Unsupported video formats are converted. The worker still verifies the first frame and enforces audio restrictions.
-- The compact profile admits one job, prefers H.264 and renditions up to 720p, and limits input to 1080p by pixel count. It writes to ephemeral disk and allows up to 180 seconds for preparation. It reserves at most 300 MiB per client and 512 MiB total per 15 minutes. These in-memory controls reset after restarts. The provider enforces the monthly allowance.
+- The compact profile admits one job, favors permitted audio before video quality, prefers H.264 and renditions up to 720p, and limits input to 1080p by pixel count. It writes to ephemeral disk and allows up to 180 seconds for preparation. It reserves at most 300 MiB per client and 512 MiB total per 15 minutes. These in-memory controls reset after restarts. The provider enforces the monthly allowance.
 
 ## Self-hosted deployment
 
@@ -40,6 +40,8 @@ Choose one way to connect the page.
 - **Self-hosted website**. On the same server as Next.js, use `NEXT_PUBLIC_VIDEO_SERVICE_ORIGIN=same-origin` for the web build and runtime. Give Next the same `VIDEO_WEB_ORIGIN` and `VIDEO_PORT` as the container. The Next handler only contacts that fixed loopback service. It is disabled when `VERCEL` is set. Apply request limits at the website edge. For private testing, an example origin is `http://127.0.0.1:3186`.
 
 Leave `NEXT_PUBLIC_VIDEO_SERVICE_ORIGIN` unset to retain direct downloads and embedded players without social extraction. The public build must never point visitors at their own loopback address. During rollback, restore the preceding web build or unset the value and rebuild. Drain existing jobs before stopping the video container.
+
+The MP4 response reports the result of the final track check in `X-Video-Audio`. The values are `present` for an audio stream, `silent` for a video without audio and `music-omitted` for an excluded soundtrack. The last value takes precedence. A stream can contain silent samples. The browser makes no assumption if the header is absent.
 
 ## Operations and privacy
 

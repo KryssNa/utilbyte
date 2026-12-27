@@ -7,3 +7,11 @@ yt-dlp 2026.12.12
 Source: https://github.com/yt-dlp/yt-dlp/tree/2026.12.12
 Original wheel: https://pypi.org/project/yt-dlp/2026.12.12/#files
 License included in yt-dlp-2026.12.12.zip under yt_dlp-2026.12.12.dist-info/licenses/LICENSE.
+
+FFmpeg.wasm single-thread core 0.12.6
+Package: https://www.npmjs.com/package/@ffmpeg/core/v/0.12.6
+Wrapper source and build scripts: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/e0d4c62a229ba58ea0c6e6b881e289f2fefe97c4
+Wrapper license: MIT (FFmpeg-wasm-LICENSE.txt)
+The unmodified WebAssembly binary includes FFmpeg n5.1.4 with GPL components enabled (GPL-2.txt).
+FFmpeg source: https://github.com/FFmpeg/FFmpeg/tree/n5.1.4
+Library versions and sources: https://github.com/ffmpegwasm/ffmpeg.wasm/blob/e0d4c62a229ba58ea0c6e6b881e289f2fefe97c4/Dockerfile

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { attachAudio } from "@/lib/video/attach-audio";
 import { downloadSocial, socialEndpoint } from "@/lib/video/social";
 import { unavailable } from "@/lib/video/engine";
 import { recordToolEvent } from "@/lib/tool-events";
@@ -16,10 +17,11 @@ export type VideoResult = {
   fromDisk?: boolean;
   previewOnly?: boolean;
   socialDownload?: boolean;
+  audioAdded?: boolean;
 };
 
-type Task = { controller: AbortController; timer: ReturnType<typeof setTimeout> };
-type Transfer = { label: string; size?: number; total?: number };
+type Task = { controller: AbortController; timer?: ReturnType<typeof setTimeout> };
+export type Transfer = { label: string; size?: number; total?: number; audio?: boolean; fraction?: number };
 
 export function playerOnly(link: VideoLink) {
   return link.kind === "post" && (link.platform === "TeraBox" || (link.platform === "YouTube" && !socialEndpoint(link)));
@@ -51,11 +53,15 @@ export function useVideoDownload() {
     release();
   }, []);
 
-  function clear() {
+  function cancel() {
     stop();
+    setProgress(undefined);
+  }
+
+  function clear() {
+    cancel();
     release();
     setError("");
-    setProgress(undefined);
     setResult(undefined);
   }
 
@@ -69,6 +75,39 @@ export function useVideoDownload() {
     anchor.click();
     anchor.remove();
     recordToolEvent(VIDEO_ID, "result_downloaded");
+  }
+
+  async function addAudio(track: File, autoSave: boolean) {
+    const local = result?.local;
+    if (!local || local.format !== "mp4" || active.current || media.current !== local.src) return;
+    const task: Task = { controller: new AbortController() };
+    active.current = task;
+    setError("");
+    setProgress({ label: "Opening audio", audio: true });
+    try {
+      const blob = await attachAudio(local.blob, track, task.controller.signal, fraction => {
+        if (active.current === task) setProgress({ label: "Adding audio", audio: true, fraction });
+      });
+      if (active.current !== task) return;
+      const src = URL.createObjectURL(blob);
+      const name = local.name.replace(/(?: - with audio)?\.mp4$/i, " - with audio.mp4");
+      release();
+      media.current = src;
+      setResult({
+        source: result.source, socialDownload: result.socialDownload, audioAdded: true,
+        local: { src, blob, name, format: "mp4", hasAudio: true },
+        autoSave: autoSave && Boolean(result.source),
+      });
+    } catch (cause) {
+      if (active.current === task) {
+        setError(cause instanceof Error ? cause.message : "Couldn’t add audio. Try a different recording.");
+      }
+    } finally {
+      if (active.current === task) {
+        active.current = undefined;
+        setProgress(undefined);
+      }
+    }
   }
 
   async function load(input: string | File | null, autoSave = false) {
@@ -157,5 +196,5 @@ export function useVideoDownload() {
     }
   }
 
-  return { clear, load, save, result, progress, error };
+  return { clear, cancel, load, save, addAudio, result, progress, error };
 }

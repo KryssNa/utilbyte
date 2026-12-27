@@ -93,6 +93,7 @@ class DownloadTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(response.content_type, "video/mp4")
         self.assertEqual(response.content_length, len(VIDEO))
         self.assertEqual(response.headers["X-Video-Title"], "Caf%C3%A9%20clip")
+        self.assertNotIn("X-Video-Audio", response.headers)
         self.assertIn("X-Video-Title", response.headers["Access-Control-Expose-Headers"])
         self.assertTrue(response.headers["Content-Disposition"].startswith("attachment;"))
         self.assertEqual(response.headers["Cache-Control"], "no-store")
@@ -117,8 +118,19 @@ class DownloadTests(unittest.IsolatedAsyncioTestCase):
                          {"url": "https://www.youtube.com/watch?v=Ab_12-34567", "videoCodec": "vp9"})
         self.assert_clean()
 
+    async def test_audio_header_uses_worker_track_presence(self):
+        for present, expected in [(True, "present"), (False, "silent")]:
+            with self.subTest(present=present):
+                self.job["has_audio"] = present
+                req = request()
+                req.writer.write = AsyncMock()
+                response = await self.service.handle(req)
+                self.assertEqual(response.headers["X-Video-Audio"], expected)
+                self.assertIn("X-Video-Audio", response.headers["Access-Control-Expose-Headers"])
+
     async def test_omitted_music_is_disclosed_across_origins(self):
         self.job["omit_music"] = True
+        self.job["has_audio"] = False
         req = request()
         req.writer.write = AsyncMock()
         response = await self.service.handle(req)

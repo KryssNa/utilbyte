@@ -234,6 +234,8 @@ class Downloads:
                     return error("upstream", headers)
                 if result.get("omit_music") is True:
                     headers["X-Video-Audio"] = "music-omitted"
+                elif isinstance(result.get("has_audio"), bool):
+                    headers["X-Video-Audio"] = "present" if result["has_audio"] else "silent"
                 try:
                     async with asyncio.timeout(MAX_TRANSFER_TIME):
                         return await send_video(request, Path(directory) / "video.mp4", result["title"], headers,

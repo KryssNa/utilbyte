@@ -17,3 +17,12 @@ await mkdir(output, { recursive: true });
 for (const asset of ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "pyodide-lock.json", "python_stdlib.zip"]) {
   await copyFile(join(dist, asset), join(output, asset));
 }
+
+const ffmpeg = dirname(fileURLToPath(import.meta.resolve("@ffmpeg/core")));
+const manifest = JSON.parse(await readFile(join(ffmpeg, "../../package.json"), "utf8"));
+if (manifest.version !== "0.12.6") throw new Error("Update the audio worker when upgrading FFmpeg.");
+const audioOutput = join(root, "runtime-ffmpeg-" + manifest.version);
+await mkdir(audioOutput, { recursive: true });
+for (const asset of ["ffmpeg-core.js", "ffmpeg-core.wasm"]) {
+  await copyFile(join(ffmpeg, asset), join(audioOutput, asset));
+}

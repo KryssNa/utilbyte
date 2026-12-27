@@ -73,11 +73,11 @@
 @media (forced-colors: active) {
   .input:has(input:focus) { outline: 2px solid Highlight; }
 }
-.primary, .secondary, .textButton, .sample {
+.primary, .secondary, .textButton, .sample, .sound {
   transition: transform 100ms var(--settle), opacity 200ms var(--settle), background-color 200ms var(--settle), color 200ms var(--settle);
   cursor: pointer;
 }
-.primary, .secondary, .textButton, .play {
+.primary, .secondary, .textButton, .play, .sound {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -92,7 +92,7 @@
 .primary { background: var(--primary); color: var(--primary-foreground); }
 .secondary { background: var(--secondary); color: var(--secondary-foreground); }
 .textButton { min-height: var(--target); color: var(--foreground); gap: 5px; }
-.primary:hover, .secondary:hover, .sample:hover { opacity: 0.88; }
+.primary:hover, .secondary:hover, .sample:hover, .sound:hover { opacity: 0.88; }
 .textButton:hover { color: var(--primary); }
 .workspace button:disabled { opacity: 0.55; cursor: default; }
 .workspace :is(button:enabled,a):active { transform: scale(var(--press)); transition-duration: 100ms; }
@@ -125,6 +125,28 @@
 .intro, .output, .transfer { display: grid; gap: var(--space); min-width: 0; }
 .intro { padding-inline: var(--space); }
 .media { width: 100%; min-width: 0; }
+.screen { position: relative; min-width: 0; }
+.mixing { position: absolute; inset: 0; display: grid; }
+.fileBar[inert] { opacity: 0.55; }
+.sound {
+  position: absolute;
+  top: var(--space);
+  right: var(--space);
+  min-height: var(--target);
+  padding-inline: var(--section);
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+.buffer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: color-mix(in oklch, var(--background) 70%, transparent);
+  border-radius: var(--radius-2xl);
+}
 .media video, .media iframe {
   display: block;
   border: 0;
@@ -141,9 +163,79 @@
 .advice { flex-wrap: wrap; }
 .advice p { flex-basis: 100%; }
 .output > button { justify-self: start; }
-.error, .transfer { padding: var(--section); background: var(--muted); border-radius: var(--control-radius); }
-.transfer { min-height: clamp(180px, 27vw, 235px); align-content: center; justify-items: center; }
-.transfer progress { accent-color: var(--primary); width: 100%; }
+.error { padding: var(--section); background: var(--muted); border-radius: var(--control-radius); }
+.transfer {
+  padding: var(--section);
+  min-height: clamp(200px, 27vw, 235px);
+  scroll-margin-bottom: var(--section);
+  min-width: 0;
+  align-content: center;
+  justify-items: center;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border);
+  background: radial-gradient(ellipse at 50% 15%, color-mix(in oklch, var(--primary) 12%, transparent), transparent 70%), var(--card);
+}
+.transferText { text-align: center; display: grid; gap: 5px; font-variant-numeric: tabular-nums; }
+.meter { width: min(100%, 320px); height: 5px; }
+.meter progress {
+  display: block;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  accent-color: var(--primary);
+  border-radius: 9999px;
+  background: var(--muted);
+  overflow: hidden;
+  border: 0;
+}
+.meter progress::-webkit-progress-bar { background: var(--muted); }
+.meter progress::-webkit-progress-value { background: var(--primary); border-radius: 9999px; }
+.meter progress::-moz-progress-bar { background: var(--primary); border-radius: 9999px; }
+.wave {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 360px);
+  height: 80px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.wave > span {
+  display: grid;
+  place-items: center;
+  height: var(--control-height);
+  width: var(--control-height);
+  border-radius: 9999px;
+  background: var(--card);
+  color: var(--primary);
+  border: 1px solid color-mix(in oklch, var(--primary) 50%, var(--border));
+  box-shadow: 0 0 20px color-mix(in oklch, var(--primary) 30%, transparent);
+}
+.wave > span svg { width: 24px; height: 24px; }
+.workspace .waveTrack {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 200%;
+  height: 100%;
+  max-width: none;
+  color: var(--primary);
+  animation: flow 4s linear infinite;
+}
+.waveTrack path { opacity: 0.55; }
+.waveTrack path:nth-child(-n+5) { color: var(--accent); }
+.waveTrack path:is(:first-child, :last-child) { opacity: 1; stroke-width: 1.5; }
+.wave { mask-image: linear-gradient(to right, transparent, var(--color-black) 20%, var(--color-black) 80%, transparent); }
+@keyframes flow { to { transform: translateX(-50%); } }
+@keyframes breathe { 50% { opacity: 0.65; } }
+@media (prefers-reduced-motion: reduce) {
+  /* The global motion reset shortens animations. Keep this opacity-only indicator slow. */
+  .workspace .waveTrack { animation: breathe 4s linear infinite !important; }
+}
+@media (forced-colors: active) {
+  .wave { mask-image: none; }
+  .workspace .waveTrack { color: CanvasText; }
+}
 @media (max-width: 660px) {
   .form { padding: var(--space); gap: var(--space); }
   .controls { flex-direction: column; align-items: stretch; }

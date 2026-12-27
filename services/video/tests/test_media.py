@@ -23,6 +23,20 @@ PROGRESSIVE = {**VIDEO, "url": "https://rr.googlevideo.com/combined", "acodec": 
 
 
 class SelectionTests(unittest.TestCase):
+    def test_audio_priority_before_resolution_and_codec(self):
+        unknown = {**VIDEO, "acodec": None}
+        small_unknown = {**PROGRESSIVE, "acodec": None}
+        small_video = {**PROGRESSIVE, "vcodec": "vp9", "acodec": "none"}
+        with patch.object(media, "COMPACT", False):
+            for formats, expected in [
+                ([VIDEO, PROGRESSIVE], (PROGRESSIVE, None)),
+                ([VIDEO, small_unknown], (small_unknown, None)),
+                ([unknown, PROGRESSIVE], (PROGRESSIVE, None)),
+                ([unknown, small_video, AUDIO], (small_video, AUDIO)),
+            ]:
+                with self.subTest(formats=formats):
+                    self.assertEqual(media.select_streams("YouTube", {"formats": formats}), expected)
+
     def test_best_compatible_pair_within_combined_limit(self):
         oversized = {**AUDIO, "filesize": media.LIMIT, "abr": 320}
         formats = [PROGRESSIVE, VIDEO, oversized, AUDIO]
@@ -174,7 +188,7 @@ class LocalMediaTests(unittest.TestCase):
                 "-t", "0.25", "-c:v", "libvpx-vp9", "-threads", "1", "-deadline", "realtime", str(clip),
             ], check=True, timeout=10)
             for allow, expected in [(True, "vp9"), (False, "h264")]:
-                media.prepare(clip, allow_vp9=allow, omit_music=True)
+                self.assertIs(media.prepare(clip, allow_vp9=allow, omit_music=True), False)
                 video, audio = media.inspect(Path("video.mp4"))
                 self.assertEqual(video["codec_name"], expected)
                 self.assertIsNone(audio)
@@ -187,7 +201,7 @@ class LocalMediaTests(unittest.TestCase):
                 "ffmpeg", "-v", "error", "-nostdin", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
                 "-t", "0.25", "-c:a", "aac", str(sound),
             ], check=True, timeout=10)
-            media.prepare(FIXTURE, sound)
+            self.assertIs(media.prepare(FIXTURE, sound), True)
             video, audio = media.inspect(Path("video.mp4"))
             self.assertEqual(video["codec_name"], "h264")
             self.assertEqual(audio["codec_name"], "aac")
@@ -195,7 +209,7 @@ class LocalMediaTests(unittest.TestCase):
 
             # Ignore a mislabeled source's audio even when the container contains it.
             combined = Path("video.mp4").rename("combined.mp4")
-            media.prepare(combined, omit_music=True)
+            self.assertIs(media.prepare(combined, omit_music=True), False)
             silent_video, final_audio = media.inspect(Path("video.mp4"))
             self.assertEqual(silent_video["codec_name"], "h264")
             self.assertIsNone(final_audio)

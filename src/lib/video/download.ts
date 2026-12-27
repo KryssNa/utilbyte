@@ -5,7 +5,7 @@ const types = {
   mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime", ogv: "video/ogg",
 };
 export type VideoFormat = keyof typeof types;
-export type LoadedVideo = { blob: Blob; name: string; format: VideoFormat; musicOmitted?: boolean };
+export type LoadedVideo = { blob: Blob; name: string; format: VideoFormat; musicOmitted?: boolean; hasAudio?: boolean };
 type Progress = (bytes: number, total?: number) => void;
 
 export const tooLarge = "This video exceeds 250 MB. Open the source to save it, then play the file here.";

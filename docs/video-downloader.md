@@ -11,6 +11,14 @@ Open [Video Downloader & Player](https://utilbyte.app/video-tools/video-download
 - With the service off, YouTube offers playback and the other three hosts depend on browser-readable files. Public Telegram, Vimeo, Dailymotion and X links may open in their platform players. Some shortened links require a full post address. For TeraBox shares use a direct file address or open the original share.
 - An embedded player does not grant permission to read a video file. The browser enforces cross-origin access. If a host blocks access, the page keeps the supported player and a link to the source.
 
+## Sound and progress
+
+UtilByte prefers a playable stream with audio and checks the tracks in the finished MP4. Playback starts with sound when permitted. If the browser requires another gesture, select **Turn on sound**. A video marked **Video only** has no soundtrack to unmute. Instagram can publish a single mix with licensed music, without a separate voice track.
+
+For a silent MP4, choose **Add audio** and select your own recording or an MP4 with sound, up to 64 MB. The browser loads its audio editor from UtilByte only when needed. The editor keeps the video stream, replaces the soundtrack, and preserves the video length by trimming or padding the audio. It does not send either file to a server. Cancelling keeps the original player and playback position. The saved copy has a different filename.
+
+The waveform shows active work while a post is prepared. A percentage appears when the transfer size or encoding progress is known. Reduced motion replaces the moving wave with an opacity change.
+
 ## Implementation
 
 The optional first-party service receives a canonical single-post URL, uses pinned yt-dlp extractors and prepares the MP4 with FFmpeg. The browser receives the bytes in one response and creates an object URL for the player and save link. The server removes the temporary job directory after transfer, error or cancellation. An Instagram post with a flagged music asset requires a video-only track. The player labels these silent copies. No third-party downloader, desktop helper, cookies file or visitor sign-in is used. Embedded players have their own cookie and privacy policies.

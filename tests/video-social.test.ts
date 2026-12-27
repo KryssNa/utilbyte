@@ -83,6 +83,20 @@ test("VP9 is requested only if the player can open it in MP4", async t => {
   }
 });
 
+test("track status distinguishes original sound, silent clips and excluded soundtracks", async t => {
+  configure(t);
+  let audio = "";
+  t.mock.method(globalThis, "fetch", async () => new Response(bytes, {
+    headers: { "Content-Type": "video/mp4", "X-Video-Audio": audio },
+  }));
+  for (const [value, expected] of [["present", true], ["silent", false], ["music-omitted", false], ["unknown", undefined]] as const) {
+    audio = value;
+    const file = await downloadSocial("https://instagram.com/reel/Abcdef/", signal, noop);
+    assert.equal(file.hasAudio, expected);
+    assert.equal(file.musicOmitted, value === "music-omitted");
+  }
+});
+
 test("service failures produce actionable errors without retries, raw messages or page extraction", async t => {
   configure(t);
   let status = 400;

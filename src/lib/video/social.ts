@@ -52,5 +52,7 @@ export async function downloadSocial(
   const video = await readVideo(response, title, progress);
   signal.throwIfAborted();
   if (video.format !== "mp4") throw new Error(invalid);
-  return { ...video, musicOmitted: response.headers.get("X-Video-Audio") === "music-omitted" };
+  const audio = response.headers.get("X-Video-Audio");
+  const hasAudio = audio === "present" ? true : audio === "silent" || audio === "music-omitted" ? false : undefined;
+  return { ...video, musicOmitted: audio === "music-omitted", hasAudio };
 }
