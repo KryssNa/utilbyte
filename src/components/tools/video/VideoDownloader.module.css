@@ -151,7 +151,7 @@
   .empty { grid-template-columns: minmax(0, 1fr); }
   .intro { padding: 0; }
   .options { align-items: flex-start; flex-direction: column; }
-  .fileBar { align-items: stretch; flex-direction: column; }
+  .fileBar { align-items: stretch; flex-flow: column nowrap; }
 }
 @media (prefers-reduced-motion: reduce) {
   .workspace :is(button, a) { transition-property: opacity; }

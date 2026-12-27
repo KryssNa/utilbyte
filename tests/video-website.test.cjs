@@ -17,6 +17,7 @@ test("the website saves once, previews on request and never resubmits after Canc
   });
   page.setDefaultTimeout(12000);
 
+  const pinTitle = "How to make colorful video Pins on a mobile phone";
   const requests = [];
   const downloads = [];
   let hold = false;
@@ -26,10 +27,12 @@ test("the website saves once, previews on request and never resubmits after Canc
   await page.route("**/*", async route => {
     const request = route.request();
     if (request.url() === api) {
-      requests.push(request.postDataJSON().url);
+      const post = request.postDataJSON().url;
+      requests.push(post);
+      const title = post.startsWith("https://pin.it/") ? pinTitle : "UtilByte Waves";
       if (hold) await pending;
       return route.fulfill({
-        contentType: "video/mp4", body: sample, headers: { "X-Video-Title": "UtilByte%20Waves" },
+        contentType: "video/mp4", body: sample, headers: { "X-Video-Title": encodeURIComponent(title) },
       }).catch(() => {}); // The request can already have been cancelled.
     }
     if (new URL(request.url()).origin === origin) return route.continue();
@@ -59,7 +62,18 @@ test("the website saves once, previews on request and never resubmits after Canc
     await ready();
     assert.equal(requests.at(-1), post);
     assert.deepEqual(await readFile(await download.path()), sample);
-    assert.equal(download.suggestedFilename(), "UtilByte Waves.mp4");
+    assert.equal(download.suggestedFilename(), (post.startsWith("https://pin.it/") ? pinTitle : "UtilByte Waves") + ".mp4");
+  }
+  for (const width of [390, 320, 660, 833]) {
+    await page.setViewportSize({ width, height: 844 });
+    const layout = await save.evaluate(button => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+      button: button.getBoundingClientRect().right,
+      player: document.querySelector("[data-tool-workspace] video").getBoundingClientRect().right,
+    }));
+    assert.equal(layout.content, layout.viewport, "A long video title widened the page at " + width);
+    assert.ok(layout.button <= layout.player + 1, "Download extends beyond the player at " + width);
   }
   assert.equal(downloads.length, 4);
   await page.getByRole("checkbox", { name: "Save automatically" }).uncheck();
