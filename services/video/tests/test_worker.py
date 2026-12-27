@@ -1,11 +1,15 @@
+import io
 from pathlib import Path
 import subprocess
 import sys
 import unittest
 from unittest.mock import MagicMock, patch
 
+from yt_dlp.networking.exceptions import HTTPError, RequestError
+from yt_dlp.utils import DownloadError, ExtractorError, GeoRestrictedError
+
 from egress import PublicDownloader, allowed_url, allowed_media_url, public_ip
-from worker import EXTRACTORS, VideoError, check_permissions, resolve
+from worker import EXTRACTORS, VideoError, check_permissions, main, resolve, source_error
 
 
 class NetworkPolicy(unittest.TestCase):
@@ -67,6 +71,51 @@ with patch('socket.getaddrinfo', return_value=[(2,1,6,'',('8.8.8.8',443))]) as d
                 with self.assertRaises(PermissionError):
                     dl.urlopen("https://www.instagram.com/")
                 send.assert_not_called()
+
+
+class SourceErrors(unittest.TestCase):
+    def test_wrapped_player_messages_use_only_stable_codes(self):
+        for message, code in [
+            ("Sign in to confirm you’re not a bot", "source_verification"),
+            ("YouTube is requiring a captcha challenge before playback", "source_verification"),
+            ("Private video. Sign in to view it", "restricted"),
+            ("Log into an account that has access", "restricted"),
+            ("TikTok is requiring login for access to this content", "restricted"),
+            ("Your IP address is blocked from accessing this post", "restricted"),
+            ("This content is only available for registered users", "restricted"),
+            ("The current session has been rate-limited", "busy"),
+            ("Video unavailable", "unavailable"),
+            ("Catalog information unavailable", "unavailable"),
+        ]:
+            with self.subTest(code=code):
+                inner = ExtractorError(message, expected=True, video_id="sensitive")
+                wrapped = DownloadError("source URL detail", (ExtractorError, inner, None))
+                with patch("worker.download", side_effect=wrapped), patch("worker.resource.setrlimit"), \
+                        patch("sys.stdin", io.StringIO('{"url":"private"}')):
+                    self.assertEqual(main(), {"error": code})
+
+    def test_extractor_verification_survives_real_downloader_wrapping(self):
+        extractor = EXTRACTORS["YouTube"]
+        denial = ExtractorError("Sign in to confirm your age", expected=True)
+        with PublicDownloader("YouTube") as dl, patch.object(extractor, "initialize"), \
+                patch.object(extractor, "_real_extract", side_effect=denial), patch.object(dl, "to_stderr"), \
+                patch.object(dl, "urlopen") as network, self.assertRaises(DownloadError) as raised:
+            resolve(dl, "https://www.youtube.com/watch?v=Ab_12-34567")
+        network.assert_not_called()
+        self.assertEqual(source_error(raised.exception), "source_verification")
+
+    def test_wrapped_http_errors_keep_their_meaning(self):
+        for status, code in [(401, "restricted"), (403, "restricted"), (404, "no_video"),
+                             (429, "busy"), (500, "upstream")]:
+            error = HTTPError(MagicMock(status=status, reason="source detail"))
+            self.assertEqual(source_error(error), code)
+            self.assertEqual(source_error(ExtractorError("failed", cause=error)), code)
+
+    def test_unexpected_errors_do_not_claim_the_video_is_missing(self):
+        self.assertEqual(source_error(GeoRestrictedError("Unavailable here")), "restricted")
+        self.assertEqual(source_error(ExtractorError("failed to parse")), "upstream")
+        self.assertEqual(source_error(RequestError(cause=TimeoutError())), "timeout")
+        self.assertEqual(source_error(ExtractorError("failed", cause=RequestError("offline"))), "upstream")
 
 
 class PublicPosts(unittest.TestCase):

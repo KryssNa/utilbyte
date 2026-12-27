@@ -32,7 +32,7 @@ MAX_TRANSFER_TIME = 600
 # Only the documented Render ingress sets the Cloudflare client address.
 RENDER_HOST = os.getenv("RENDER_EXTERNAL_HOSTNAME") if os.getenv("RENDER") == "true" else None
 STATUS = {
-    "invalid": 400, "restricted": 403, "no_video": 404, "too_large": 413,
+    "invalid": 400, "restricted": 403, "source_verification": 403, "no_video": 404, "too_large": 413,
     "unavailable": 422, "busy": 429, "upstream": 502, "timeout": 504,
 }
 BASE_HEADERS = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Vary": "Origin"}

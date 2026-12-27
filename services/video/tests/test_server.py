@@ -177,7 +177,7 @@ class DownloadTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_worker_failures_return_only_stable_codes(self):
         for code, status in [("no_video", 404), ("restricted", 403), ("unavailable", 422),
-                             ("too_large", 413), ("arbitrary worker detail", 502)]:
+                             ("source_verification", 403), ("too_large", 413), ("arbitrary worker detail", 502)]:
             self.job = {"error": code}
             response = await self.service.handle(request())
             self.assertEqual(response.status, status)

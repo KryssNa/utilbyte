@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import re
 import resource
 import subprocess
 import sys
@@ -12,7 +13,7 @@ from yt_dlp.extractor.pinterest import PinterestIE
 from yt_dlp.extractor.tiktok import TikTokIE
 from yt_dlp.extractor.youtube import YoutubeIE
 from yt_dlp.networking.exceptions import HTTPError, RequestError
-from yt_dlp.utils import DownloadError, ExtractorError
+from yt_dlp.utils import DownloadError, ExtractorError, GeoRestrictedError
 
 from egress import PublicDownloader, install_guard
 from links import parse_link
@@ -112,6 +113,35 @@ def download(url, *, allow_vp9=False):
     return {"title": title[:180], "omit_music": bool(info.get("omit_music"))}
 
 
+def source_error(exc):
+    """Return a stable code without sending provider messages, URLs or IDs to the browser."""
+    # yt-dlp wraps errors raised by the post extractor, including HTTP failures.
+    if isinstance(exc, DownloadError) and exc.exc_info and exc.exc_info[1] is not None:
+        exc = exc.exc_info[1]
+    if isinstance(exc, GeoRestrictedError):
+        return "restricted"
+    cause = exc.cause if isinstance(exc, ExtractorError) and exc.cause else exc
+    if isinstance(cause, HTTPError):
+        return {401: "restricted", 403: "restricted", 404: "no_video", 429: "busy"}.get(cause.status, "upstream")
+    if isinstance(cause, TimeoutError) or isinstance(getattr(cause, "cause", None), TimeoutError):
+        return "timeout"
+    if isinstance(cause, (RequestError, OSError)):
+        return "upstream"
+
+    # Some sources return a normal page with a playback restriction instead of an HTTP error.
+    message = (exc.orig_msg if isinstance(exc, ExtractorError) else str(exc)).casefold()
+    if "sign in to confirm" in message or "captcha challenge" in message:
+        return "source_verification"
+    if any(hint in message for hint in ("rate-limit", "rate limit", "too many requests")):
+        return "busy"
+    if re.search(r"\b(?:sign[ -]in|log in(?:to)?|login required|requiring login for access|registered users|"
+                 r"private video|restricted video|account is private|ip address is blocked from accessing)\b", message):
+        return "restricted"
+    if isinstance(exc, ExtractorError) and not exc.expected:
+        return "upstream"
+    return "unavailable"
+
+
 def main():
     resource.setrlimit(resource.RLIMIT_FSIZE, (LIMIT, LIMIT))
     try:
@@ -119,13 +149,11 @@ def main():
         return download(options["url"], allow_vp9=options.get("videoCodec") == "vp9")
     except VideoError as exc:
         return {"error": str(exc)}
-    except HTTPError as exc:
-        return {"error": {401: "restricted", 403: "restricted", 404: "no_video", 429: "busy"}.get(exc.status, "upstream")}
-    except (ExtractorError, DownloadError):
-        return {"error": "unavailable"}
+    except (RequestError, ExtractorError, DownloadError) as exc:
+        return {"error": source_error(exc)}
     except (TimeoutError, subprocess.TimeoutExpired):
         return {"error": "timeout"}
-    except (RequestError, subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError):
+    except (subprocess.SubprocessError, OSError, ValueError, KeyError, TypeError):
         return {"error": "upstream"}
 
 
