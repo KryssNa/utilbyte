@@ -41,7 +41,7 @@ Choose one way to connect the page.
 
 Leave `NEXT_PUBLIC_VIDEO_SERVICE_ORIGIN` unset to retain direct downloads and embedded players without social extraction. The public build must never point visitors at their own loopback address. During rollback, restore the preceding web build or unset the value and rebuild. Drain existing jobs before stopping the video container.
 
-The MP4 response reports the result of the final track check in `X-Video-Audio`. The values are `present` for an audio stream, `silent` for a video without audio and `music-omitted` for an excluded soundtrack. The last value takes precedence. A stream can contain silent samples. The browser makes no assumption if the header is absent.
+The MP4 response reports the result of the final track check in `X-Video-Audio`. The values are `present` for confirmed sound, `silent` for a video without audio and `music-omitted` for an excluded soundtrack. The last value takes precedence. A read-only check looks for a nonzero sample on any channel in the first minute, with a four-second timeout. An empty or inconclusive track stays in the MP4. The server then omits the header so the player offers local audio without claiming a sound was detected.
 
 ## Operations and privacy
 

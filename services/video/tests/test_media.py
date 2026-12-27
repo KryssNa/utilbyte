@@ -201,7 +201,7 @@ class LocalMediaTests(unittest.TestCase):
                 "ffmpeg", "-v", "error", "-nostdin", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
                 "-t", "0.25", "-c:a", "aac", str(sound),
             ], check=True, timeout=10)
-            self.assertIs(media.prepare(FIXTURE, sound), True)
+            self.assertIsNone(media.prepare(FIXTURE, sound))
             video, audio = media.inspect(Path("video.mp4"))
             self.assertEqual(video["codec_name"], "h264")
             self.assertEqual(audio["codec_name"], "aac")
@@ -213,6 +213,30 @@ class LocalMediaTests(unittest.TestCase):
             silent_video, final_audio = media.inspect(Path("video.mp4"))
             self.assertEqual(silent_video["codec_name"], "h264")
             self.assertIsNone(final_audio)
+
+    def test_sound_after_silence_in_just_one_channel_is_kept(self):
+        with tempfile.TemporaryDirectory() as folder, chdir(folder):
+            sound = Path("right.m4a")
+            subprocess.run([
+                "ffmpeg", "-v", "error", "-nostdin", "-f", "lavfi", "-i", "sine=duration=0.25",
+                "-af", "pan=stereo|c0=0*c0|c1=c0,adelay=1000:all=1", "-c:a", "aac", str(sound),
+            ], check=True, timeout=10)
+            self.assertIs(media.prepare(FIXTURE, sound), True)
+            self.assertEqual(media.inspect(Path("video.mp4"))[1]["codec_name"], "aac")
+
+    def test_optional_check_yields_to_the_job_deadline(self):
+        deadline = media.time.monotonic() + 5
+        with patch.dict(media.os.environ, {"VIDEO_JOB_DEADLINE": str(deadline)}), patch("media.subprocess.run") as run:
+            self.assertIsNone(media._confirm_audio(FIXTURE))
+            run.assert_not_called()
+
+    def test_inconclusive_sound_probe_does_not_fail_the_video(self):
+        with patch("media.subprocess.run", side_effect=[
+            subprocess.TimeoutExpired("ffmpeg", 4), subprocess.CompletedProcess([], 1, stdout=b"partial"),
+            subprocess.CompletedProcess([], 0, stdout=b"\0" * 16),
+        ]):
+            for _ in range(3):
+                self.assertIsNone(media._confirm_audio(FIXTURE))
 
     def test_playlists_rejected_before_invoking_ffprobe(self):
         with tempfile.TemporaryDirectory() as folder, patch("media.subprocess.run") as run:

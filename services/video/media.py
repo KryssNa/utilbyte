@@ -4,6 +4,7 @@ import json
 import os
 import re
 import subprocess
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -168,7 +169,29 @@ def inspect(path):
     return video, audio
 
 
-def prepare(video_path, sound_path=None, *, omit_music=False, allow_vp9=False) -> bool:
+def _confirm_audio(path) -> bool | None:
+    # Some providers mux an all-zero AAC track into silent clips. Only label
+    # sound if playback produces a signal. This probe never changes the MP4.
+    try:
+        # Give the worker time to return an already verified file.
+        timeout = 4
+        deadline = os.getenv("VIDEO_JOB_DEADLINE")
+        if deadline and float(deadline) - time.monotonic() <= timeout + 2:
+            return None
+        probe = subprocess.run(
+            ["ffmpeg", "-nostdin", "-v", "error", "-xerror", "-filter_threads", THREADS,
+             "-threads", THREADS, "-t", "60", *_input(path), "-map", "0:a:0",
+             "-af", "silenceremove=start_periods=1:start_threshold=0:start_mode=any:detection=peak",
+             "-frames:a", "1", "-f", "f32le", "-"],
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=timeout)
+    except (subprocess.TimeoutExpired, OSError, ValueError):
+        return None
+    # A quiet introduction, an empty track or an inconclusive probe all keep
+    # the original track and leave the player free to offer local audio.
+    return True if probe.returncode == 0 and any(probe.stdout) else None
+
+
+def prepare(video_path, sound_path=None, *, omit_music=False, allow_vp9=False) -> bool | None:
     video, audio = inspect(video_path)
     if not video or not 0 < video.get("width", 0) * video.get("height", 0) <= MAX_PIXELS:
         raise VideoError("no_video")
@@ -219,4 +242,4 @@ def prepare(video_path, sound_path=None, *, omit_music=False, allow_vp9=False) -
         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=10)
     if decoded.returncode or len(decoded.stdout) != 1:
         raise VideoError("no_video")
-    return final_audio is not None
+    return _confirm_audio(dest) if final_audio is not None else False

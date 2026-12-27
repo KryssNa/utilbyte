@@ -62,6 +62,7 @@ async def run_worker(directory, url, allow_vp9=False):
     env = {
         "PATH": f"{Path(sys.executable).parent}:/usr/local/bin:/usr/bin:/bin",
         "VIDEO_PROFILE": "compact" if COMPACT else "standard",
+        "VIDEO_JOB_DEADLINE": str(time.monotonic() + JOB_TIMEOUT),
         "HOME": directory, "TMPDIR": directory, "LANG": "C.UTF-8", "YTDLP_NO_PLUGINS": "1",
     }
     # Use a private file so inherited pipe descriptors cannot block reaping.

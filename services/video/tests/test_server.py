@@ -105,7 +105,12 @@ class DownloadTests(unittest.IsolatedAsyncioTestCase):
         options = self.spawn.call_args.kwargs
         self.assertTrue(options["start_new_session"])
         self.assertEqual(Path(options["env"]["HOME"]), self.directory)
-        self.assertEqual(set(options["env"]), {"PATH", "HOME", "TMPDIR", "LANG", "YTDLP_NO_PLUGINS", "VIDEO_PROFILE"})
+        self.assertEqual(set(options["env"]), {
+            "PATH", "HOME", "TMPDIR", "LANG", "YTDLP_NO_PLUGINS", "VIDEO_PROFILE", "VIDEO_JOB_DEADLINE",
+        })
+        remaining = float(options["env"]["VIDEO_JOB_DEADLINE"]) - server.time.monotonic()
+        self.assertGreater(remaining, 0)
+        self.assertLessEqual(remaining, server.JOB_TIMEOUT)
         self.assertEqual(json.loads(self.process.communicate.await_args.args[0]),
                          {"url": "https://www.youtube.com/watch?v=Ab_12-34567"})
         self.assert_clean()
@@ -118,14 +123,14 @@ class DownloadTests(unittest.IsolatedAsyncioTestCase):
                          {"url": "https://www.youtube.com/watch?v=Ab_12-34567", "videoCodec": "vp9"})
         self.assert_clean()
 
-    async def test_audio_header_uses_worker_track_presence(self):
-        for present, expected in [(True, "present"), (False, "silent")]:
+    async def test_audio_header_tracks_confirmed_signal_and_unknown_state(self):
+        for present, expected in [(True, "present"), (False, "silent"), (None, None)]:
             with self.subTest(present=present):
                 self.job["has_audio"] = present
                 req = request()
                 req.writer.write = AsyncMock()
                 response = await self.service.handle(req)
-                self.assertEqual(response.headers["X-Video-Audio"], expected)
+                self.assertEqual(response.headers.get("X-Video-Audio"), expected)
                 self.assertIn("X-Video-Audio", response.headers["Access-Control-Expose-Headers"])
 
     async def test_omitted_music_is_disclosed_across_origins(self):
